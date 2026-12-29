@@ -1,0 +1,13 @@
+{
+  "name": "lego-mia-san-mia-5v5",
+  "version": "1.0.0",
+  "description": "LEGO-style Bayern Munich 5v5 mini-soccer. Procedural Canvas2D visuals + Web Audio synth. Zero dependencies.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "check": "node tools/headless-test.mjs --syntax-only",
+    "test": "node tools/headless-test.mjs"
+  },
+  "engines": { "node": ">=22" }
+}

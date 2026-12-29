@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#DC052D" />
+  <title>LEGO Strikers 5v5 — Mia San Mia Edition</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="game" aria-label="LEGO Strikers 5v5 pitch"></canvas>
+
+  <!-- In-match HUD -->
+  <div id="hud" class="hidden">
+    <div id="top-left-hud">
+      <div id="scoreboard">
+        <div class="sb-team home"><span class="sb-crest" id="crest-home"></span><span class="sb-name" id="name-home">FCB</span></div>
+        <div class="sb-score"><span id="score-home">0</span><span class="sb-dash">-</span><span id="score-away">0</span></div>
+        <div class="sb-team away"><span class="sb-name" id="name-away">BVB</span><span class="sb-crest" id="crest-away"></span></div>
+        <div class="sb-clock"><span id="half-label">1ST</span><span id="clock">00:00</span></div>
+      </div>
+      <div id="hyper-panel">
+        <div class="hp-row">
+          <span class="hp-label" id="hp-label">⚡ HYPER STRIKE</span>
+          <span class="hp-pct" id="hp-pct">0%</span>
+        </div>
+        <div class="hp-bar"><div id="hp-fill"></div></div>
+      </div>
+    </div>
+
+    <div id="stamina-panel">
+      <div class="st-main">
+        <div class="st-name" id="st-name">9 KANE</div>
+        <div class="st-bar"><div id="st-fill"></div></div>
+      </div>
+      <div id="st-team"></div>
+    </div>
+
+    <canvas id="radar" width="200" height="124" aria-label="mini radar"></canvas>
+
+    <!-- Desktop Item Tray -->
+    <div id="item-panel">
+      <div class="item-head">ITEMS <kbd>Q</kbd></div>
+      <div class="item-slots">
+        <div class="item-slot primary" id="item-slot-0"><span class="it-icon">—</span><span class="it-name">Empty</span></div>
+        <div class="item-slot next" id="item-slot-1"><span class="it-icon">—</span></div>
+      </div>
+    </div>
+
+    <div id="top-buttons">
+      <button id="btn-mute" class="icon-btn" title="Mute (M)" aria-pressed="false">🔊</button>
+      <button id="btn-pause" class="icon-btn" title="Pause (Esc / P)">⏸</button>
+    </div>
+    <div id="banner"><div class="banner-text">TOOOOR!</div><div class="banner-sub" id="banner-sub"></div></div>
+    <div id="toast"></div>
+  </div>
+
+  <!-- Touch controls -->
+  <div id="touch-controls">
+    <div id="joy-zone"><div id="joy-base"><div id="joy-knob"></div></div><div class="joy-hint">MOVE</div></div>
+    <div id="touch-buttons">
+      <button id="btn-item" class="tbtn item" aria-label="Use Item"><span id="touch-item-icon">⚡</span><small>ITEM</small></button>
+      <button id="btn-sprint" class="tbtn sprint">SPRINT<small>DEKE/HIT</small></button>
+      <button id="btn-pass" class="tbtn pass">PASS<small>SWITCH</small></button>
+      <button id="btn-shoot" class="tbtn shoot">SHOOT<small>HYPER</small></button>
+    </div>
+  </div>
+
+  <!-- Main menu -->
+  <div id="menu" class="screen">
+    <div class="panel menu-panel">
+      <div class="logo">
+        <div class="logo-brick"><i></i><i></i><i></i><i></i></div>
+        <h1><span class="lego">LEGO</span> Strikers <b>5v5</b></h1>
+        <p class="tagline" id="menu-tagline">Allianz Arena · Arcade Brick Soccer · Pick Your Club</p>
+      </div>
+
+      <!-- Team Picker -->
+      <div class="team-picker">
+        <div class="pick-side" id="pick-home">
+          <div class="pick-role">YOU (HOME)</div>
+          <div class="pick-ctrl">
+            <button class="pick-arrow" data-pick="home" data-dir="-1" aria-label="Previous home team">◀</button>
+            <canvas id="preview-home" width="90" height="100"></canvas>
+            <button class="pick-arrow" data-pick="home" data-dir="1" aria-label="Next home team">▶</button>
+          </div>
+          <div class="pick-title"><span class="sb-crest" id="pick-crest-home"></span><span id="pick-name-home">FC Bayern</span></div>
+          <div class="pick-hyper" id="pick-hyper-home">⚡ Mia San Meteor</div>
+          <div class="pick-stats" id="pick-stats-home"></div>
+        </div>
+
+        <div class="pick-vs">
+          <div class="vs-badge">VS</div>
+          <button id="btn-random-teams" class="mini-btn" title="Random Matchup">🎲 Random</button>
+          <div id="clash-badge" class="clash-badge hidden">ALT KIT</div>
+        </div>
+
+        <div class="pick-side" id="pick-away">
+          <div class="pick-role">CPU (AWAY)</div>
+          <div class="pick-ctrl">
+            <button class="pick-arrow" data-pick="away" data-dir="-1" aria-label="Previous away team">◀</button>
+            <canvas id="preview-away" width="90" height="100"></canvas>
+            <button class="pick-arrow" data-pick="away" data-dir="1" aria-label="Next away team">▶</button>
+          </div>
+          <div class="pick-title"><span class="sb-crest" id="pick-crest-away"></span><span id="pick-name-away">Dortmund</span></div>
+          <div class="pick-hyper" id="pick-hyper-away">⚡ Gelbe Wand Thunder</div>
+          <div class="pick-stats" id="pick-stats-away"></div>
+        </div>
+      </div>
+
+      <div class="menu-row-2">
+        <div class="menu-section compact">
+          <h3>Mode</h3>
+          <div class="diff-row">
+            <button class="brick-btn selected" data-mode="strikers">⚡ Strikers Arcade</button>
+            <button class="brick-btn" data-mode="classic">⚽ Classic 5v5</button>
+          </div>
+        </div>
+        <div class="menu-section compact">
+          <h3>Difficulty</h3>
+          <div class="diff-row">
+            <button class="brick-btn" data-diff="amateur">Amateur</button>
+            <button class="brick-btn selected" data-diff="bundesliga">Bundesliga</button>
+            <button class="brick-btn" data-diff="ucl">Champions League</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-section controls-help">
+        <div><kbd>WASD</kbd>/<kbd>↑↓←→</kbd> Move &nbsp;·&nbsp; <kbd>Space</kbd> Pass (chains charge ball!) / Switch</div>
+        <div><kbd>Shift</kbd>/<kbd>J</kbd> Hold &amp; release: Power Shot / <b>⚡ Hyper Strike</b> (hit gold zone!)</div>
+        <div><kbd>K</kbd> Sprint · tap with ball: <b>Spin-Deke</b> · tap off-ball: <b>Big-Hit Check</b> into electric walls!</div>
+        <div><kbd>Q</kbd>/<kbd>E</kbd> Use LEGO Power-Up Item &nbsp;·&nbsp; <kbd>Esc</kbd> Pause &nbsp;·&nbsp; <kbd>M</kbd> Mute</div>
+      </div>
+
+      <div class="kickoff-row">
+        <label class="toggle"><input type="checkbox" id="touch-toggle" /> Touch controls</label>
+        <button id="btn-kickoff" class="brick-btn big red">KICK OFF ⚽</button>
+      </div>
+      <p class="fineprint">Sudden Death Golden Goal on ties · Non-commercial fan project · 100% procedural graphics &amp; audio</p>
+    </div>
+  </div>
+
+  <div id="pause" class="screen hidden">
+    <div class="panel small-panel">
+      <h2>PAUSED</h2>
+      <button id="btn-resume" class="brick-btn big red">Resume</button>
+      <button id="btn-quit" class="brick-btn">Quit to menu</button>
+    </div>
+  </div>
+
+  <div id="halftime" class="screen hidden">
+    <div class="panel small-panel">
+      <h2>HALF TIME</h2>
+      <div class="big-score"><span class="home-lbl" id="ht-home-lbl">FCB</span> <span id="ht-score">0 - 0</span> <span class="away-lbl" id="ht-away-lbl">BVB</span></div>
+      <div id="ht-stats" class="stats-table"></div>
+      <button id="btn-second-half" class="brick-btn big red">Second half ▶</button>
+    </div>
+  </div>
+
+  <div id="results" class="screen hidden">
+    <div class="panel results-panel">
+      <h2 id="res-title">FULL TIME</h2>
+      <div class="big-score"><span class="home-lbl" id="res-home-lbl">FCB</span> <span id="res-score">0 - 0</span> <span class="away-lbl" id="res-away-lbl">BVB</span></div>
+      <div id="res-outcome" class="outcome"></div>
+      <div id="res-scorers" class="scorers"></div>
+      <div class="results-grid">
+        <div class="mvp-card">
+          <div class="mvp-label">★ MVP ★</div>
+          <canvas id="mvp-canvas" width="180" height="200"></canvas>
+          <div id="mvp-name" class="mvp-name"></div>
+          <div id="mvp-team" class="mvp-team"></div>
+          <div class="mvp-rating-wrap"><span id="mvp-rating" class="mvp-rating">0.0</span></div>
+          <div id="mvp-line" class="mvp-line"></div>
+        </div>
+        <div id="res-stats" class="stats-table"></div>
+      </div>
+      <div class="row">
+        <button id="btn-rematch" class="brick-btn big red">Rematch</button>
+        <button id="btn-menu" class="brick-btn">Change Teams</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="rotate-hint">↻ Rotate your phone to landscape for the best view</div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
